@@ -1,1 +1,47 @@
-<p>job-info works!</p>
+<style>:host{display:block;min-height:100vh;background:var(--page,#1938fa);color:#10171c;font-family:'Trebuchet MS',Arial,sans-serif}*{box-sizing:border-box}button,input,textarea,select{font:inherit}button,a,input,textarea,select{touch-action:manipulation}button{cursor:pointer}a{color:#123e58}button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid #153b87;outline-offset:3px}.page{max-width:1000px;margin:auto;padding:16px 30px 50px}.panel{background:#d1ebee;padding:26px;margin:24px 0;border-radius:10px;box-shadow:0 3px 4px #12332b28}h1{font-size:clamp(30px,5vw,50px);font-weight:500;margin:0 0 20px}h2{font-size:27px;margin:0 0 18px}h3{margin:0 0 10px}p{line-height:1.6}.lead{font-size:18px}.muted{color:#385563;font-size:14px}.preview{font-size:12px;letter-spacing:.4px;background:#fff;padding:9px 12px;border-radius:5px;line-height:1.5}.primary{background:#183afa;color:#fff;border:0;border-radius:7px;padding:12px 22px;display:inline-block;text-decoration:none}.secondary{background:#eef9fa;color:#143e54;border:1px solid #8eacb6;border-radius:7px;padding:11px 18px;display:inline-block;text-decoration:none}.actions{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-top:20px}.fields{display:grid;gap:20px}label{display:grid;gap:8px;font-weight:bold}input,textarea,select{width:100%;min-width:0;background:#fff;border:1px solid #6a858c;border-radius:5px;padding:12px;color:#111}textarea{resize:vertical;min-height:100px}.check{display:flex;align-items:center;gap:10px;font-weight:normal}.check input{width:auto}.status{padding:12px;background:#fff6cf;border-radius:5px;line-height:1.5}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}.empty{background:#eaf7f8;padding:24px;border-radius:5px}.wordmark{display:inline-block;background:#000;color:#d1ebee;font-weight:900;letter-spacing:3px;border-radius:16px;padding:5px 14px}.stars{display:flex;gap:6px;flex-wrap:wrap}.stars button{border:0;background:none;font-size:32px;color:#556b72;padding:2px}.stars button[aria-checked=true]{color:#8f6200}.stars button:disabled{cursor:default}.chip{font-size:12px;background:#fff;padding:5px 8px;border-radius:4px}dialog{max-width:560px;width:calc(100% - 32px);padding:25px;border:1px solid #557780;border-radius:12px;background:#d1ebee;color:#10171c}dialog::backdrop{background:#081b45aa}.dialog-head{display:flex;align-items:center;justify-content:space-between;gap:12px}.dialog-head button{background:none;border:0;text-decoration:underline;padding:8px}.error{color:#872323}@media(max-width:600px){.page{padding:10px 18px 35px}.panel{padding:20px;margin:18px 0}.grid{grid-template-columns:1fr}h2{font-size:24px}.lead{font-size:16px}}
+:host{--page:#f4f4ff}.title{text-align:center}.title h1{margin:0}.details p{font-size:20px;margin:24px 0}.stars label{display:flex;align-items:center;gap:4px;font-size:16px}.stars input{width:auto}fieldset{margin-bottom:20px;border:1px solid #7b9ca6;border-radius:5px}.panel button{margin-top:16px}</style>
+<div class="page">
+<app-page-nav />
+
+@if(job();as job){<section class="panel title">
+<h1>{{job.title}}</h1>
+<p>{{job.organization}}</p>
+</section>
+<p class="preview">Sample opportunity · Details and ratings are illustrative. Applications are not connected.</p>
+<section class="panel details">
+<p>
+<strong>Hours provided:</strong> {{job.hours}} (sample)</p>
+<p>
+<strong>Date:</strong> To be confirmed</p>
+<p>
+<strong>Location:</strong> {{job.location}} <a routerLink="/map" [queryParams]="{job:job.id}">(map)</a>
+</p>
+<p>
+<strong>Supervisor:</strong> To be confirmed</p>
+<p>
+<strong>Spaces left:</strong> Not available</p>
+<p>
+<strong>Description:</strong>
+<br>{{job.description}}</p>
+<div class="actions">
+<button class="primary" type="button" (click)="toggleSaved(job.id)">{{store.savedJobs().includes(job.id)?'Saved for this visit':'Save opportunity'}}</button>
+<a class="secondary" routerLink="/jobs">Back to jobs</a>
+</div>
+</section>
+<h2>Feedback</h2>
+<section class="panel">
+<p>★ {{job.rating}} / 5 · Sample rating</p>
+<p class="muted">No live reviews are available. Preview your own feedback below; it stays in this visit.</p>
+<fieldset>
+<legend>Your preview rating</legend>
+<div class="stars">@for(star of [1,2,3,4,5];track star){<label>
+<input type="radio" name="rating" [value]="star" [checked]="rating()===star" (change)="rating.set(star)"/>{{star}} ★</label>}</div>
+</fieldset>
+<label>Comment<textarea #comment maxlength="500" placeholder="Describe your experience">
+</textarea>
+</label>
+<button type="button" class="primary" (click)="save(job.id,comment.value)">Save preview feedback</button>@if(message()){<p class="status" role="status">{{message()}}</p>}</section>}@else{<section class="panel">
+<h1>Opportunity not found</h1>
+<a routerLink="/jobs">Browse all opportunities</a>
+</section>}
+</div>

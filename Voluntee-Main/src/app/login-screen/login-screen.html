@@ -1,1 +1,28 @@
-<p>login-screen works!</p>
+<style>:host{display:block;min-height:100vh;background:var(--page,#1938fa);color:#10171c;font-family:'Trebuchet MS',Arial,sans-serif}*{box-sizing:border-box}button,input,textarea,select{font:inherit}button,a,input,textarea,select{touch-action:manipulation}button{cursor:pointer}a{color:#123e58}button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid #153b87;outline-offset:3px}.page{max-width:1000px;margin:auto;padding:16px 30px 50px}.panel{background:#d1ebee;padding:26px;margin:24px 0;border-radius:10px;box-shadow:0 3px 4px #12332b28}h1{font-size:clamp(30px,5vw,50px);font-weight:500;margin:0 0 20px}h2{font-size:27px;margin:0 0 18px}h3{margin:0 0 10px}p{line-height:1.6}.lead{font-size:18px}.muted{color:#385563;font-size:14px}.preview{font-size:12px;letter-spacing:.4px;background:#fff;padding:9px 12px;border-radius:5px;line-height:1.5}.primary{background:#183afa;color:#fff;border:0;border-radius:7px;padding:12px 22px;display:inline-block;text-decoration:none}.secondary{background:#eef9fa;color:#143e54;border:1px solid #8eacb6;border-radius:7px;padding:11px 18px;display:inline-block;text-decoration:none}.actions{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-top:20px}.fields{display:grid;gap:20px}label{display:grid;gap:8px;font-weight:bold}input,textarea,select{width:100%;min-width:0;background:#fff;border:1px solid #6a858c;border-radius:5px;padding:12px;color:#111}textarea{resize:vertical;min-height:100px}.check{display:flex;align-items:center;gap:10px;font-weight:normal}.check input{width:auto}.status{padding:12px;background:#fff6cf;border-radius:5px;line-height:1.5}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}.empty{background:#eaf7f8;padding:24px;border-radius:5px}.wordmark{display:inline-block;background:#000;color:#d1ebee;font-weight:900;letter-spacing:3px;border-radius:16px;padding:5px 14px}.stars{display:flex;gap:6px;flex-wrap:wrap}.stars button{border:0;background:none;font-size:32px;color:#556b72;padding:2px}.stars button[aria-checked=true]{color:#8f6200}.stars button:disabled{cursor:default}.chip{font-size:12px;background:#fff;padding:5px 8px;border-radius:4px}dialog{max-width:560px;width:calc(100% - 32px);padding:25px;border:1px solid #557780;border-radius:12px;background:#d1ebee;color:#10171c}dialog::backdrop{background:#081b45aa}.dialog-head{display:flex;align-items:center;justify-content:space-between;gap:12px}.dialog-head button{background:none;border:0;text-decoration:underline;padding:8px}.error{color:#872323}@media(max-width:600px){.page{padding:10px 18px 35px}.panel{padding:20px;margin:18px 0}.grid{grid-template-columns:1fr}h2{font-size:24px}.lead{font-size:16px}}
+:host{--page:#10cd32}.providers button{border:0;margin:0;text-align:center;font-size:22px}.providers strong{display:block;font-size:52px;margin-top:16px;color:#174fc0}</style>
+<div class="page">
+<app-page-nav />
+
+<section class="panel">
+<h1>
+<span class="wordmark">LOG IN</span>
+</h1>
+<p class="lead">Can’t log in? Try using your GAPPS email.<br>Need help? Contact your school office.<br>Don’t have an account? <a routerLink="/signup">Sign up</a>
+</p>
+<p class="preview">Design preview · Account authentication is not connected. Passwords are never saved or sent.</p>
+</section>
+<form class="panel fields" (submit)="$event.preventDefault(); enter(username.value)">
+<label>Username or GAPPS email<input #username autocomplete="username" required maxlength="100" />
+</label>
+<label>Password<input type="password" autocomplete="current-password" required minlength="8" />
+</label>
+<label class="check">
+<input type="checkbox" [checked]="remember()" (change)="remember.set(!remember())"/>Remember display name for this visit</label>
+<button class="primary" type="submit">Continue to preview</button>
+</form>
+<h2>ALTERNATIVE: Log in with…</h2>
+<div class="grid providers">@for(provider of ['Google','Facebook','Apple'];track provider){<button class="panel" type="button" (click)="message.set(provider+' sign-in is not connected yet. Use the guest preview below.')">{{provider}}<strong aria-hidden="true">{{provider[0]}}</strong>
+</button>}</div>@if(message()){<p class="status" role="status">{{message()}}</p>}<p>
+<a class="secondary" routerLink="/home">Use as Guest</a>
+</p>
+</div>

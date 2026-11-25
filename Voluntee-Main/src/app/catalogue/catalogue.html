@@ -1,1 +1,32 @@
-<p>catalogue works!</p>
+<style>:host{display:block;min-height:100vh;background:var(--page,#1938fa);color:#10171c;font-family:'Trebuchet MS',Arial,sans-serif}*{box-sizing:border-box}button,input,textarea,select{font:inherit}button,a,input,textarea,select{touch-action:manipulation}button{cursor:pointer}a{color:#123e58}button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid #153b87;outline-offset:3px}.page{max-width:1000px;margin:auto;padding:16px 30px 50px}.panel{background:#d1ebee;padding:26px;margin:24px 0;border-radius:10px;box-shadow:0 3px 4px #12332b28}h1{font-size:clamp(30px,5vw,50px);font-weight:500;margin:0 0 20px}h2{font-size:27px;margin:0 0 18px}h3{margin:0 0 10px}p{line-height:1.6}.lead{font-size:18px}.muted{color:#385563;font-size:14px}.preview{font-size:12px;letter-spacing:.4px;background:#fff;padding:9px 12px;border-radius:5px;line-height:1.5}.primary{background:#183afa;color:#fff;border:0;border-radius:7px;padding:12px 22px;display:inline-block;text-decoration:none}.secondary{background:#eef9fa;color:#143e54;border:1px solid #8eacb6;border-radius:7px;padding:11px 18px;display:inline-block;text-decoration:none}.actions{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-top:20px}.fields{display:grid;gap:20px}label{display:grid;gap:8px;font-weight:bold}input,textarea,select{width:100%;min-width:0;background:#fff;border:1px solid #6a858c;border-radius:5px;padding:12px;color:#111}textarea{resize:vertical;min-height:100px}.check{display:flex;align-items:center;gap:10px;font-weight:normal}.check input{width:auto}.status{padding:12px;background:#fff6cf;border-radius:5px;line-height:1.5}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}.empty{background:#eaf7f8;padding:24px;border-radius:5px}.wordmark{display:inline-block;background:#000;color:#d1ebee;font-weight:900;letter-spacing:3px;border-radius:16px;padding:5px 14px}.stars{display:flex;gap:6px;flex-wrap:wrap}.stars button{border:0;background:none;font-size:32px;color:#556b72;padding:2px}.stars button[aria-checked=true]{color:#8f6200}.stars button:disabled{cursor:default}.chip{font-size:12px;background:#fff;padding:5px 8px;border-radius:4px}dialog{max-width:560px;width:calc(100% - 32px);padding:25px;border:1px solid #557780;border-radius:12px;background:#d1ebee;color:#10171c}dialog::backdrop{background:#081b45aa}.dialog-head{display:flex;align-items:center;justify-content:space-between;gap:12px}.dialog-head button{background:none;border:0;text-decoration:underline;padding:8px}.error{color:#872323}@media(max-width:600px){.page{padding:10px 18px 35px}.panel{padding:20px;margin:18px 0}.grid{grid-template-columns:1fr}h2{font-size:24px}.lead{font-size:16px}}
+.page>h1{margin-bottom:18px}.review{width:100%;display:flex;gap:16px;text-align:left;border:0;background:#edf4f4;padding:15px;margin:12px 0}.review>span:last-child{display:grid;gap:8px}.review-avatar{font-size:36px;color:#527681}.review small{font-size:12px}.overlay{position:fixed;inset:0;background:#071444aa;z-index:30;display:grid;place-items:center;padding:20px}.review-detail{background:#70a1aa;padding:24px;max-width:550px;width:100%;max-height:90vh;overflow:auto}.full-comment{background:#fff;padding:20px;min-height:180px}small{font-size:13px}</style>
+<div class="page">
+<app-page-nav />
+
+<h1 class="panel">Past Jobs</h1>
+<p class="preview">Sample past jobs and reviews · These are examples, not your verified volunteer history. Your feedback previews stay in this visit.</p>
+@for(job of examples;track job.id){<article class="panel">
+<h2>{{job.title}}</h2>
+<p>{{job.hours}} sample hours · {{job.organization}}</p>
+<p>Your preview rating: {{store.feedback()[job.id]?.rating ?? 'Not rated'}}</p>@if(store.feedback()[job.id];as feedback){<p>{{feedback.comment||'No comment added.'}}</p>}<a [routerLink]="['/jobs',job.id]">Preview feedback for this job</a>
+<hr/>
+<h3>Public ratings <small>(sample)</small>
+</h3>@for(review of reviews;track review.name){<button class="review" type="button" (click)="selected.set(review); reviewDialog.showModal()">
+<span class="review-avatar" aria-hidden="true">◉</span>
+<span>
+<strong>{{review.name}} · {{review.rating}} ★</strong>
+<span>{{review.comment.slice(0,80)}}…</span>
+<u>Read full review</u>
+</span>
+</button>}</article>}
+<dialog #reviewDialog class="review-detail" aria-labelledby="review-title" (close)="selected.set(null)">@if(selected();as review){<div class="dialog-head">
+<h2 id="review-title">Sample rating</h2>
+<button type="button" (click)="reviewDialog.close()">Close</button>
+</div>
+<p>{{review.name}} · {{review.rating}} / 5 stars</p>
+<p class="full-comment">{{review.comment}}</p>
+<div class="actions">
+<button class="secondary" type="button" (click)="message.set('Friend requests need a connected account.')">Add Friend</button>
+<button class="secondary" type="button" (click)="message.set('This is a fictional sample review. Live reporting is not connected.')">Report</button>
+</div>@if(message()){<p class="status" role="status">{{message()}}</p>}}</dialog>
+</div>

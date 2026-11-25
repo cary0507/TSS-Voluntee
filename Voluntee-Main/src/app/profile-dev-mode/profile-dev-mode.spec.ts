@@ -1,3 +1,4 @@
+import { provideRouter } from '@angular/router';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { ProfileDevMode } from './profile-dev-mode';
@@ -7,7 +8,7 @@ describe('ProfileDevMode', () => {
   let fixture: ComponentFixture<ProfileDevMode>;
 
   beforeEach(async () => {
-    await TestBed.configureTestingModule({
+    await TestBed.configureTestingModule({ providers: [provideRouter([])],
       imports: [ProfileDevMode]
     })
     .compileComponents();

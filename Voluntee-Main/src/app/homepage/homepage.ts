@@ -1,18 +1,22 @@
 import { ChangeDetectionStrategy, Component, ElementRef, OnInit, PLATFORM_ID, computed, inject, signal, viewChild } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
+import { RouterLink } from '@angular/router';
+import { PageNav } from '../shared/page-nav';
+import { PreviewStore } from '../shared/preview-store';
 
 interface Opportunity { id: string; title: string; organization: string; location: string; description: string; }
 
 @Component({
   selector: 'app-homepage',
-  imports: [],
+  imports: [RouterLink, PageNav],
   templateUrl: './homepage.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Homepage implements OnInit {
+  readonly store = inject(PreviewStore);
   private readonly platform = inject(PLATFORM_ID);
   private readonly dialog = viewChild<ElementRef<HTMLDialogElement>>('jobDialog');
-  readonly menuOpen = signal(false);
+
   readonly query = signal('');
   readonly searchHistory = signal<string[]>([]);
   readonly storageMessage = signal('');

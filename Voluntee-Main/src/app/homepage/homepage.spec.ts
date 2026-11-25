@@ -1,3 +1,4 @@
+import { provideRouter } from '@angular/router';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Homepage } from './homepage';
 
@@ -11,7 +12,7 @@ describe('Homepage', () => {
     spyOn(Storage.prototype, 'getItem').and.callFake(key => store[key] ?? null);
     spyOn(Storage.prototype, 'setItem').and.callFake((key, value) => { store[key] = value; });
     spyOn(Storage.prototype, 'removeItem').and.callFake(key => { delete store[key]; });
-    await TestBed.configureTestingModule({ imports: [Homepage] }).compileComponents();
+    await TestBed.configureTestingModule({ providers: [provideRouter([])], imports: [Homepage] }).compileComponents();
     fixture = TestBed.createComponent(Homepage);
     component = fixture.componentInstance;
   });
