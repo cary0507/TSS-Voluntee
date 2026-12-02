@@ -14,9 +14,9 @@
   .chip { padding: 5px 8px; }
   .map { display: block; width: 100%; height: 460px; border: 8px solid #70a1aa; }
   .pin { display: grid; place-items: center; width: 36px; height: 36px; border: 2px solid #166982; border-radius: 50%; background: #e6fbff; color: #075e7c; font-size: 24px; cursor: pointer; }
-  .pin.active { background: #ac2735; color: white; border-color: white; }
+  .pin[aria-pressed="true"] { z-index: 1; background: #ac2735; color: white; border-color: white; }
+  .map[hidden] { display: none; }
   .map-status { background: #eaf7f8; padding: 20px; margin: 14px 0 0; }
-  .map-status a { color: #123e58; }
   .map-detail { background: #70a1aa; border-radius: 0; margin: 0 0 25px; }
   .map-detail h2 { margin-top: 20px; }
   p { line-height: 1.6; }
@@ -40,28 +40,19 @@
     <input #search type="search" [value]="query()" (input)="query.set(search.value)" placeholder="Search jobs or organizations" />
   </label>
 
-  @if (maps.status() === 'ready') {
+  @if (status() === 'ready') {
     <p class="preview">The stars mark example locations in Toronto. Organizers have yet to confirm meeting points.</p>
-    <gmp-map class="map" aria-label="Map of sample opportunities in Toronto"
-      [attr.map-id]="maps.mapId" [center]="center()" zoom="14">
-      @for (job of filtered(); track job.id) {
-        <gmp-advanced-marker gmp-clickable [position]="job.previewPosition"
-          [title]="job.title + ' (sample location)'" [zIndex]="job.id === current()?.id ? 2 : 1"
-          (gmp-click)="selected.set(job.id)">
-          <span class="pin" [class.active]="job.id === current()?.id" aria-hidden="true">★</span>
-        </gmp-advanced-marker>
-      }
-    </gmp-map>
-  } @else if (maps.status() === 'unconfigured' || maps.status() === 'unavailable') {
+  } @else if (status() === 'unconfigured' || status() === 'unavailable') {
     <p class="map-status" role="status">
-      @if (maps.status() === 'unconfigured') { The interactive map needs a Google Maps key. }
-      @else { Google Maps couldn’t load. }
+      @if (status() === 'unconfigured') { The interactive map needs a Mapbox public token. }
+      @else { Mapbox couldn’t load. }
       You can still browse the opportunities below.
-      <a href="https://www.google.com/maps/search/?api=1&query=Toronto%2C+Ontario">View the sample area in Google Maps</a>
     </p>
   } @else {
-    <p class="map-status" role="status">Loading Google Maps…</p>
+    <p class="map-status" role="status">Loading Mapbox…</p>
   }
+  <div #mapHost class="map" role="region" aria-label="Map of sample opportunities in Toronto"
+    [hidden]="status() === 'unconfigured' || status() === 'unavailable'"></div>
 
   @if (current(); as job) {
     <section class="panel map-detail">

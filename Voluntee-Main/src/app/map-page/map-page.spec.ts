@@ -1,80 +1,112 @@
-/// <reference types="google.maps" />
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { jobs } from '../shared/preview-store';
-import { GoogleMaps } from './google-maps';
-import { MapPage } from './map-page';
+import { MAPBOX_LOADER, MapPage } from './map-page';
 
 describe('MapPage', () => {
-  let maps: GoogleMaps;
   let harness: RouterTestingHarness;
+  let fetchConfig: jasmine.Spy<typeof fetch>;
+  let loadSdk: jasmine.Spy;
+  let center: jasmine.Spy;
+  let removeMap: jasmine.Spy;
+  let mapError: (event: { error: Error }) => void;
+  let mapLoaded: Promise<void>;
+
+  const config = (publicToken: string) => ({
+    ok: true, json: async () => ({ publicToken }),
+  }) as Response;
 
   beforeEach(async () => {
-    TestBed.configureTestingModule({ providers: [provideRouter([{ path: 'map', component: MapPage }])] });
-    maps = TestBed.inject(GoogleMaps);
+    center = jasmine.createSpy('setCenter');
+    removeMap = jasmine.createSpy('remove');
+    let finishLoading!: () => void;
+    mapLoaded = new Promise<void>(resolve => { finishLoading = resolve; });
+    class FakeMap {
+      constructor(readonly options: { container: HTMLElement }) {}
+      setCenter = center;
+      remove = removeMap;
+      addControl() {}
+      once(_event: string, listener: () => void) {
+        queueMicrotask(() => { listener(); finishLoading(); });
+      }
+      on(_event: string, listener: typeof mapError) { mapError = listener; }
+    }
+    class FakeMarker {
+      constructor(readonly options: { element: HTMLElement }) {}
+      setLngLat(point: number[]) { this.options.element.dataset['point'] = point.join(','); return this; }
+      addTo(map: FakeMap) { map.options.container.append(this.options.element); return this; }
+      getElement() { return this.options.element; }
+      remove() { this.options.element.remove(); }
+    }
+    loadSdk = jasmine.createSpy('loadSdk').and.resolveTo({
+      Map: FakeMap, Marker: FakeMarker, NavigationControl: class {},
+    });
+    fetchConfig = spyOn(window, 'fetch').and.resolveTo(config('pk.test'));
+    TestBed.configureTestingModule({ providers: [
+      provideRouter([{ path: 'map', component: MapPage }]),
+      { provide: MAPBOX_LOADER, useValue: loadSdk },
+    ] });
     harness = await RouterTestingHarness.create();
   });
 
-  it('keeps search, markers and job details in sync when the selection changes', async () => {
-    spyOn(maps, 'load').and.resolveTo();
-    maps.status.set('ready');
+  it('synchronizes search, selectable pins, map center and job details', async () => {
     await harness.navigateByUrl('/map?job=tutor', MapPage);
+    await mapLoaded;
+    harness.detectChanges();
     const page = harness.routeNativeElement!;
-    const markers = () => Array.from(page.querySelectorAll<google.maps.marker.AdvancedMarkerElement>('gmp-advanced-marker'));
-    const map = page.querySelector<google.maps.MapElement>('gmp-map')!;
-    expect(markers().length).toBe(jobs.length);
+    const pins = () => Array.from(page.querySelectorAll<HTMLButtonElement>('.pin'));
+    expect(pins().length).toBe(jobs.length);
     expect(page.querySelector('.primary')?.getAttribute('href')).toBe('/jobs/tutor');
 
     const cleanup = jobs.find(job => job.id === 'cleanup')!;
-    const pin = markers().find(marker => marker.title.startsWith(cleanup.title))!;
-    pin.dispatchEvent(new Event('gmp-click'));
+    const point = [cleanup.previewPosition.lng, cleanup.previewPosition.lat];
+    const pin = pins().find(button => button.title.startsWith(cleanup.title))!;
+    expect(pin.dataset['point']).toBe(point.join(','));
+    pin.click();
     harness.detectChanges();
-    expect(map.center).toEqual(cleanup.previewPosition);
-    expect(page.querySelector('.map-detail h2')?.textContent).toBe(cleanup.title);
+    expect(center).toHaveBeenCalledWith(point);
+    expect(pin.getAttribute('aria-pressed')).toBe('true');
+    expect(page.querySelector('.primary')?.getAttribute('href')).toBe('/jobs/cleanup');
 
     const search = page.querySelector('input')!;
-    search.value = 'eco club';
+    search.value = 'Eco Club';
     search.dispatchEvent(new Event('input'));
     harness.detectChanges();
-    expect(markers().length).toBe(2);
-    expect(markers()[1]).toBe(pin);
-    expect(pin.position).toEqual(cleanup.previewPosition);
+    expect(pins().length).toBe(2);
+    expect(pins()[1]).toBe(pin);
     page.querySelector<HTMLButtonElement>('.map-row')!.click();
     harness.detectChanges();
-    expect(map.center).toEqual(jobs[0].previewPosition);
+    expect(center).toHaveBeenCalledWith([jobs[0].previewPosition.lng, jobs[0].previewPosition.lat]);
     expect(page.querySelector('.primary')?.getAttribute('href')).toBe('/jobs/eco');
-
-    search.value = 'no such opportunity';
+    search.value = 'no matching jobs';
     search.dispatchEvent(new Event('input'));
     harness.detectChanges();
-    expect(markers()).toEqual([]);
+    expect(pins()).toEqual([]);
     expect(page.querySelector('.map-detail')).toBeNull();
-    expect(page.textContent).toContain('No matching sample opportunities');
+    harness.fixture.destroy();
+    expect(removeMap).toHaveBeenCalledTimes(1);
   });
 
-  it('keeps the opportunity list usable without a configured key', async () => {
-    const request = spyOn(window, 'fetch').and.resolveTo(Response.json({ apiKey: '' }));
-    const load = spyOn(maps, 'load').and.callThrough();
-    await harness.navigateByUrl('/map?job=tac', MapPage);
-    await load.calls.mostRecent().returnValue;
-    harness.detectChanges();
-    expect(request).toHaveBeenCalledTimes(1);
-    expect(maps.status()).toBe('unconfigured');
-    expect(harness.routeNativeElement?.querySelector('gmp-map')).toBeNull();
+  it('keeps the list and deep links available when no public token is configured', async () => {
+    fetchConfig.and.resolveTo(config(''));
+    const map = await harness.navigateByUrl('/map?job=tac', MapPage);
+    await harness.fixture.whenStable();
+    expect(map.status()).toBe('unconfigured');
+    expect(loadSdk).not.toHaveBeenCalled();
     expect(harness.routeNativeElement?.querySelector('.primary')?.getAttribute('href')).toBe('/jobs/tac');
     await harness.navigateByUrl('/map?job=hand', MapPage);
     expect(harness.routeNativeElement?.querySelector('.primary')?.getAttribute('href')).toBe('/jobs/hand');
   });
 
-  it('offers the list and a Google Maps link if configuration cannot be fetched', async () => {
-    spyOn(window, 'fetch').and.rejectWith(new Error('offline'));
-    const load = spyOn(maps, 'load').and.callThrough();
-    await harness.navigateByUrl('/map', MapPage);
-    await load.calls.mostRecent().returnValue;
+  it('keeps the list usable when Mapbox rejects the public token', async () => {
+    const map = await harness.navigateByUrl('/map', MapPage);
+    await mapLoaded;
+    mapError({ error: Object.assign(new Error('Forbidden'), { status: 403 }) });
     harness.detectChanges();
-    expect(maps.status()).toBe('unavailable');
-    expect(harness.routeNativeElement?.querySelector('.map-status a')).toBeTruthy();
+    expect(map.status()).toBe('unavailable');
+    expect(removeMap).toHaveBeenCalledTimes(1);
     expect(harness.routeNativeElement?.querySelectorAll('.map-row').length).toBe(jobs.length);
+    expect(harness.routeNativeElement?.textContent).toContain('Mapbox couldn’t load');
   });
 });

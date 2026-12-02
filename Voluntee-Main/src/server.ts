@@ -5,6 +5,7 @@ import {
   writeResponseToNodeResponse,
 } from '@angular/ssr/node';
 import express from 'express';
+import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 
 const browserDistFolder = join(import.meta.dirname, '../browser');
@@ -12,11 +13,12 @@ const browserDistFolder = join(import.meta.dirname, '../browser');
 const app = express();
 const angularApp = new AngularNodeAppEngine();
 
-// These values are sent to the browser. Use an HTTP-referrer-restricted Maps key.
+if (existsSync('.env')) process.loadEnvFile('.env');
+
 app.get('/maps-config.json', (_req, res) => {
+  const token = process.env['MAPBOX_PUBLIC_TOKEN']?.trim();
   res.set('Cache-Control', 'no-store').json({
-    apiKey: process.env['GOOGLE_MAPS_API_KEY'] ?? '',
-    mapId: process.env['GOOGLE_MAPS_MAP_ID'] ?? '',
+    publicToken: token?.startsWith('pk.') ? token : '',
   });
 });
 
