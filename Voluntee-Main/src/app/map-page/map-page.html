@@ -1,1 +1,30 @@
-<p>map-page works!</p>
+<style>:host{display:block;min-height:100vh;background:var(--page,#1938fa);color:#10171c;font-family:'Trebuchet MS',Arial,sans-serif}*{box-sizing:border-box}button,input,textarea,select{font:inherit}button,a,input,textarea,select{touch-action:manipulation}button{cursor:pointer}a{color:#123e58}button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid #153b87;outline-offset:3px}.page{max-width:1000px;margin:auto;padding:16px 30px 50px}.panel{background:#d1ebee;padding:26px;margin:24px 0;border-radius:10px;box-shadow:0 3px 4px #12332b28}h1{font-size:clamp(30px,5vw,50px);font-weight:500;margin:0 0 20px}h2{font-size:27px;margin:0 0 18px}h3{margin:0 0 10px}p{line-height:1.6}.lead{font-size:18px}.muted{color:#385563;font-size:14px}.preview{font-size:12px;letter-spacing:.4px;background:#fff;padding:9px 12px;border-radius:5px;line-height:1.5}.primary{background:#183afa;color:#fff;border:0;border-radius:7px;padding:12px 22px;display:inline-block;text-decoration:none}.secondary{background:#eef9fa;color:#143e54;border:1px solid #8eacb6;border-radius:7px;padding:11px 18px;display:inline-block;text-decoration:none}.actions{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-top:20px}.fields{display:grid;gap:20px}label{display:grid;gap:8px;font-weight:bold}input,textarea,select{width:100%;min-width:0;background:#fff;border:1px solid #6a858c;border-radius:5px;padding:12px;color:#111}textarea{resize:vertical;min-height:100px}.check{display:flex;align-items:center;gap:10px;font-weight:normal}.check input{width:auto}.status{padding:12px;background:#fff6cf;border-radius:5px;line-height:1.5}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}.empty{background:#eaf7f8;padding:24px;border-radius:5px}.wordmark{display:inline-block;background:#000;color:#d1ebee;font-weight:900;letter-spacing:3px;border-radius:16px;padding:5px 14px}.stars{display:flex;gap:6px;flex-wrap:wrap}.stars button{border:0;background:none;font-size:32px;color:#556b72;padding:2px}.stars button[aria-checked=true]{color:#8f6200}.stars button:disabled{cursor:default}.chip{font-size:12px;background:#fff;padding:5px 8px;border-radius:4px}dialog{max-width:560px;width:calc(100% - 32px);padding:25px;border:1px solid #557780;border-radius:12px;background:#d1ebee;color:#10171c}dialog::backdrop{background:#081b45aa}.dialog-head{display:flex;align-items:center;justify-content:space-between;gap:12px}.dialog-head button{background:none;border:0;text-decoration:underline;padding:8px}.error{color:#872323}@media(max-width:600px){.page{padding:10px 18px 35px}.panel{padding:20px;margin:18px 0}.grid{grid-template-columns:1fr}h2{font-size:24px}.lead{font-size:16px}}
+h1{color:#fff;margin-top:20px}label{color:white}.map{height:460px;position:relative;border:8px solid #70a1aa;margin-top:22px;overflow:hidden}.map svg{width:100%;height:100%}.pin{position:absolute;transform:translate(-50%,-50%);font-size:35px;color:#075e7c;background:#e6fbff;border:2px solid #166982;border-radius:50%;width:48px;height:48px;display:grid;place-items:center}.pin.active{color:#fff;background:#e33d48;border-color:#fff}.map-detail{background:#70a1aa;border-radius:0;margin:0 0 25px}.map-detail h2{margin-top:20px}.map-row{display:flex;justify-content:space-between;gap:12px;width:100%;background:white;border:0;border-bottom:1px solid #9eb7bf;padding:16px;text-align:left}.map-row span{font-size:12px;color:#355764}@media(max-width:500px){.map{height:360px}.map-row{display:grid}}</style>
+<div class="page">
+<app-page-nav />
+
+<h1>Map</h1>
+<label>Find an opportunity<input type="search" [value]="query()" (input)="query.set($any($event.target).value)" placeholder="Search jobs or organizations"/>
+</label>
+<p class="preview">Illustrative map · Pins show sample opportunities, not real locations or distances.</p>
+<div class="map" role="group" aria-label="Illustrative opportunity map">
+<svg viewBox="0 0 800 580" preserveAspectRatio="none" aria-hidden="true">
+<rect width="800" height="580" fill="#e9dfce"/>
+<path d="M300 0Q500 130 340 280T570 580" fill="none" stroke="#a1c8e7" stroke-width="70"/>
+<path d="M0 100 800 440M0 410 800 170M120 0 230 580M600 0 480 580M0 300 800 300" stroke="#fff" stroke-width="18"/>
+<path d="m510 25 200 35-55 150-180-30zM40 400l160 30-40 110H20z" fill="#b3d793"/>
+<path d="M0 180 800 500M80 0 720 580M0 520 800 60" stroke="#fff" stroke-width="5"/>
+</svg>@for(job of filtered();track job.id;let index=$index){<button type="button" class="pin" [style.left.%]="positions[index][0]" [style.top.%]="positions[index][1]" [class.active]="current()?.id===job.id" [attr.aria-label]="job.title+' sample map marker'" (click)="selected.set(job.id)">★</button>}</div>
+@if(current();as job){<section class="panel map-detail">
+<span class="chip">Sample opportunity</span>
+<h2>{{job.title}}</h2>
+<p>
+<strong>Location:</strong> {{job.location}}<br>
+<strong>Organization:</strong> {{job.organization}}<br>
+<strong>Date:</strong> To be confirmed</p>
+<a class="primary" [routerLink]="['/jobs',job.id]">See more</a>
+</section>}
+<section class="panel">
+<h2>Opportunities in area</h2>@for(job of filtered();track job.id){<button class="map-row" type="button" (click)="selected.set(job.id)">{{job.title}} <span>{{job.organization}} ↗</span>
+</button>}@empty{<p>No matching sample opportunities.</p>}</section>
+</div>

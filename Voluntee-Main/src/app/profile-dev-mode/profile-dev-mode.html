@@ -1,1 +1,54 @@
-<p>profile-dev-mode works!</p>
+<style>:host{display:block;min-height:100vh;background:var(--page,#1938fa);color:#10171c;font-family:'Trebuchet MS',Arial,sans-serif}*{box-sizing:border-box}button,input,textarea,select{font:inherit}button,a,input,textarea,select{touch-action:manipulation}button{cursor:pointer}a{color:#123e58}button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid #153b87;outline-offset:3px}.page{max-width:1000px;margin:auto;padding:16px 30px 50px}.panel{background:#d1ebee;padding:26px;margin:24px 0;border-radius:10px;box-shadow:0 3px 4px #12332b28}h1{font-size:clamp(30px,5vw,50px);font-weight:500;margin:0 0 20px}h2{font-size:27px;margin:0 0 18px}h3{margin:0 0 10px}p{line-height:1.6}.lead{font-size:18px}.muted{color:#385563;font-size:14px}.preview{font-size:12px;letter-spacing:.4px;background:#fff;padding:9px 12px;border-radius:5px;line-height:1.5}.primary{background:#183afa;color:#fff;border:0;border-radius:7px;padding:12px 22px;display:inline-block;text-decoration:none}.secondary{background:#eef9fa;color:#143e54;border:1px solid #8eacb6;border-radius:7px;padding:11px 18px;display:inline-block;text-decoration:none}.actions{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-top:20px}.fields{display:grid;gap:20px}label{display:grid;gap:8px;font-weight:bold}input,textarea,select{width:100%;min-width:0;background:#fff;border:1px solid #6a858c;border-radius:5px;padding:12px;color:#111}textarea{resize:vertical;min-height:100px}.check{display:flex;align-items:center;gap:10px;font-weight:normal}.check input{width:auto}.status{padding:12px;background:#fff6cf;border-radius:5px;line-height:1.5}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}.empty{background:#eaf7f8;padding:24px;border-radius:5px}.wordmark{display:inline-block;background:#000;color:#d1ebee;font-weight:900;letter-spacing:3px;border-radius:16px;padding:5px 14px}.stars{display:flex;gap:6px;flex-wrap:wrap}.stars button{border:0;background:none;font-size:32px;color:#556b72;padding:2px}.stars button[aria-checked=true]{color:#8f6200}.stars button:disabled{cursor:default}.chip{font-size:12px;background:#fff;padding:5px 8px;border-radius:4px}dialog{max-width:560px;width:calc(100% - 32px);padding:25px;border:1px solid #557780;border-radius:12px;background:#d1ebee;color:#10171c}dialog::backdrop{background:#081b45aa}.dialog-head{display:flex;align-items:center;justify-content:space-between;gap:12px}.dialog-head button{background:none;border:0;text-decoration:underline;padding:8px}.error{color:#872323}@media(max-width:600px){.page{padding:10px 18px 35px}.panel{padding:20px;margin:18px 0}.grid{grid-template-columns:1fr}h2{font-size:24px}.lead{font-size:16px}}
+:host{--page:#10cd32}.identity{display:grid;grid-template-columns:140px 1fr;gap:25px}.avatar{width:140px;height:140px;border-radius:50%;background:#095e74;display:grid;place-items:center;color:#d1ebee;font-size:85px;overflow:hidden}.avatar img{width:100%;height:100%;object-fit:cover}.identity h1{font-size:clamp(23px,4vw,40px);overflow-wrap:anywhere}.wordmark{letter-spacing:1px}.hours{font-size:clamp(26px,5vw,43px)}.medals{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}.medals span{padding:6px 10px;display:inline-block}.medals small{display:block;margin:12px 0}progress{width:100%;accent-color:#145f76}.mode{display:flex;align-items:center;gap:20px;margin:30px 0}.mode+section{margin-top:40px}@media(max-width:560px){.identity{grid-template-columns:80px 1fr;gap:15px}.avatar{width:80px;height:80px;font-size:50px}.identity .wordmark{padding:5px;font-size:24px}.medals{gap:10px}.medals small{font-size:11px}.medals span{padding:5px}.mode{flex-wrap:wrap}}:host{--page:#e6fae9}</style>
+<div class="page">
+<app-page-nav />
+
+<section class="panel identity">
+<div class="avatar">@if(store.profile().avatar){<img [src]="store.profile().avatar" alt="Your profile"/>}@else{<span aria-hidden="true">◉</span>}</div>
+<div>
+<h1>
+<span class="wordmark">{{store.profile().name}}</span>
+</h1>
+<p>{{store.profile().bio}}</p>@if(store.profile().link){<a [href]="store.profile().link" target="_blank" rel="noopener noreferrer">External page ↗</a>}<div class="actions">
+<button class="secondary" type="button" (click)="editing.set(!editing())">{{editing()?'Cancel editing':'Edit profile'}}</button>
+</div>
+</div>
+</section>
+@if(editing()){<form class="panel fields" (submit)="$event.preventDefault(); save(name.value,bio.value,link.value)">
+<label>Display name<input #name [value]="store.profile().name" required maxlength="60"/>
+</label>
+<label>Short description<textarea #bio [value]="store.profile().bio" maxlength="200">
+</textarea>
+</label>
+<label>External page (optional)<input #link type="url" [value]="store.profile().link" placeholder="https://"/>
+</label>
+<label>Profile image (PNG or JPEG, up to 2 MB)<input type="file" accept="image/png,image/jpeg" (change)="upload($event)"/>
+</label>
+<button class="primary" type="submit">Save for this visit</button>
+</form>}
+@if(message()){<p class="status" role="status">{{message()}}</p>}
+<p class="preview">Local profile preview · Changes last for this visit. No account, verified hours, or friend records are connected.</p>
+<section class="panel">
+<h2>You have filled…</h2>
+<p class="hours">{{store.hours()}} hours 0 minutes</p>
+<p>Volunteer hours!</p>
+<div class="medals">@for(medal of medals;track medal.name){<div>
+<span [style.background]="medal.color">{{medal.name}}</span>
+<small>{{medal.hours}} hours</small>
+<progress [value]="store.hours()" [max]="medal.hours" [attr.aria-label]="medal.name+' medal progress'">
+</progress>@if(developer){<small>{{store.hours()}} / {{medal.hours}} hours · 0%</small>}</div>}</div>
+</section>
+<div class="mode">
+<span>Nerdy developer mode?</span>
+<a [routerLink]="developer?'/profile':'/profile/developer'" class="secondary" role="switch" [attr.aria-checked]="developer">{{developer?'On · switch off':'Off · switch on'}}</a>
+</div>
+<section>
+<h2>FRIENDS LIST</h2>
+<p>People you know</p>
+<div class="panel">
+<h3>No friends to show yet</h3>
+<p>Friend requests and reporting will become available when accounts are connected.</p>
+</div>
+</section>
+<a class="secondary" routerLink="/catalogue">Past jobs and ratings</a>
+</div>

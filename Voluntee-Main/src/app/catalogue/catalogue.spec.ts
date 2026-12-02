@@ -1,3 +1,4 @@
+import { provideRouter } from '@angular/router';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { Catalogue } from './catalogue';
@@ -7,7 +8,7 @@ describe('Catalogue', () => {
   let fixture: ComponentFixture<Catalogue>;
 
   beforeEach(async () => {
-    await TestBed.configureTestingModule({
+    await TestBed.configureTestingModule({ providers: [provideRouter([])],
       imports: [Catalogue]
     })
     .compileComponents();
