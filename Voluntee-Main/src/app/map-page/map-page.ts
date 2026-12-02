@@ -1,13 +1,35 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
-import { RouterLink, ActivatedRoute } from '@angular/router';
+import {
+  afterNextRender, ChangeDetectionStrategy, Component, computed, CUSTOM_ELEMENTS_SCHEMA,
+  inject, linkedSignal, signal,
+} from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import { PageNav } from '../shared/page-nav';
-import { jobs } from '../shared/preview-store';
-@Component({ selector: 'app-map-page', imports: [RouterLink, PageNav], templateUrl: './map-page.html', changeDetection: ChangeDetectionStrategy.OnPush })
+import { Job, jobs } from '../shared/preview-store';
+import { GoogleMaps } from './google-maps';
+
+@Component({
+  selector: 'app-map-page',
+  imports: [RouterLink, PageNav],
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
+  templateUrl: './map-page.html',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
 export class MapPage {
-    private readonly route = inject(ActivatedRoute);
-    readonly query = signal('');
-    readonly selected = signal(this.route.snapshot.queryParamMap.get('job') ?? 'eco');
-    readonly positions = [[22, 65], [65, 25], [75, 65], [38, 40], [52, 75], [15, 25]];
-    readonly filtered = computed(() => jobs.filter(j => [j.title, j.organization].join(' ').toLowerCase().includes(this.query().toLowerCase())));
-    readonly current = computed<(typeof jobs)[number] | undefined>(() => this.filtered().find(j => j.id === this.selected()) ?? this.filtered()[0]);
+  readonly maps = inject(GoogleMaps);
+  private readonly params = toSignal(inject(ActivatedRoute).queryParamMap, { requireSync: true });
+  readonly selected = linkedSignal(() => this.params().get('job') ?? jobs[0].id);
+  readonly query = signal('');
+  readonly filtered = computed(() => {
+    const term = this.query().trim().toLowerCase();
+    return jobs.filter(job => (job.title + ' ' + job.organization).toLowerCase().includes(term));
+  });
+  readonly current = computed<Job | undefined>(() =>
+    this.filtered().find(job => job.id === this.selected()) ?? this.filtered()[0]
+  );
+  readonly center = computed(() => this.current()?.previewPosition ?? jobs[0].previewPosition);
+
+  constructor() {
+    afterNextRender(() => { void this.maps.load(); });
+  }
 }

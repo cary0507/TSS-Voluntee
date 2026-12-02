@@ -12,17 +12,13 @@ const browserDistFolder = join(import.meta.dirname, '../browser');
 const app = express();
 const angularApp = new AngularNodeAppEngine();
 
-/**
- * Example Express Rest API endpoints can be defined here.
- * Uncomment and define endpoints as necessary.
- *
- * Example:
- * ```ts
- * app.get('/api/{*splat}', (req, res) => {
- *   // Handle API request
- * });
- * ```
- */
+// These values are sent to the browser. Use an HTTP-referrer-restricted Maps key.
+app.get('/maps-config.json', (_req, res) => {
+  res.set('Cache-Control', 'no-store').json({
+    apiKey: process.env['GOOGLE_MAPS_API_KEY'] ?? '',
+    mapId: process.env['GOOGLE_MAPS_MAP_ID'] ?? '',
+  });
+});
 
 /**
  * Serve static files from /browser
