@@ -20,6 +20,11 @@
             "tsConfig": "tsconfig.app.json",
             "assets": [
               {
+                "glob": "*.js",
+                "input": "node_modules/mapbox-gl/dist/esm",
+                "output": "assets/mapbox"
+              },
+              {
                 "glob": "**/*",
                 "input": "public"
               }

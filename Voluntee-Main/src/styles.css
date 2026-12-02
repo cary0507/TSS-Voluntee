@@ -1,2 +1,4 @@
+@import 'mapbox-gl/mapbox-gl.css';
+
 html, body { margin: 0; min-height: 100%; }
 body { background: #1938fa; }

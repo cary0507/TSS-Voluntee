@@ -5,6 +5,7 @@ import {
   writeResponseToNodeResponse,
 } from '@angular/ssr/node';
 import express from 'express';
+import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 
 const browserDistFolder = join(import.meta.dirname, '../browser');
@@ -12,17 +13,14 @@ const browserDistFolder = join(import.meta.dirname, '../browser');
 const app = express();
 const angularApp = new AngularNodeAppEngine();
 
-/**
- * Example Express Rest API endpoints can be defined here.
- * Uncomment and define endpoints as necessary.
- *
- * Example:
- * ```ts
- * app.get('/api/{*splat}', (req, res) => {
- *   // Handle API request
- * });
- * ```
- */
+if (existsSync('.env')) process.loadEnvFile('.env');
+
+app.get('/maps-config.json', (_req, res) => {
+  const token = process.env['MAPBOX_PUBLIC_TOKEN']?.trim();
+  res.set('Cache-Control', 'no-store').json({
+    publicToken: token?.startsWith('pk.') ? token : '',
+  });
+});
 
 /**
  * Serve static files from /browser
